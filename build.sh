@@ -154,3 +154,30 @@ else
         exit 1
     fi
 fi
+
+# --- Opsional: Simpan APK ke GitHub Raw (NoahXopown/worker-builder) ---
+if [ -n "$GITHUB_PAT" ]; then
+    log_info ""
+    log_info "Menyimpan APK ke GitHub Raw..."
+
+    # Buat folder output di root repo
+    mkdir -p outputs
+    cp "$APK_PATH" outputs/app-${BUILD_TYPE}.apk
+
+    # Konfigurasi git untuk push
+    git config user.email "builder@worker.local"
+    git config user.name "Worker Builder"
+    git remote set-url origin "https://x-access-token:${GITHUB_PAT}@github.com/NoahXopown/worker-builder.git"
+
+    # Commit dan push
+    git add outputs/app-${BUILD_TYPE}.apk
+    git commit -m "Build APK: ${APP_NAME} v${VERSION_NAME} (${BUILD_TYPE})" || log_warn "Tidak ada perubahan untuk commit"
+    git push origin main || log_error "Gagal push APK ke GitHub"
+
+    RAW_URL="https://raw.githubusercontent.com/NoahXopown/worker-builder/main/outputs/app-${BUILD_TYPE}.apk"
+    log_info "${GREEN}APK tersimpan di GitHub Raw:${NC}"
+    log_info "  $RAW_URL"
+else
+    log_warn "GITHUB_PAT tidak diatur. APK tidak diupload ke GitHub Raw."
+    log_warn "Setel env GITHUB_PAT di panel Pterodactyl untuk otomatis menyimpan APK ke raw."
+fi
