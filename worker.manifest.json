@@ -1,0 +1,54 @@
+{
+  "worker": {
+    "id": "worker-builder-01",
+    "name": "LineX Worker Gradle Builder",
+    "version": "2.1.0",
+    "mode": "build-materials-only",
+    "platform": "pterodactyl",
+    "status": "active"
+  },
+  "contains_source": false,
+  "app_source_location": "server 2/apk 2",
+  "capabilities": {
+    "gradle_wrapper": "8.11.1",
+    "agp": "8.5.2",
+    "kotlin": "2.0.21",
+    "java": "17+",
+    "compile_sdk": 36,
+    "min_sdk": 23,
+    "target_sdk": 36,
+    "build_tools": "36.0.2",
+    "platform": "android-36",
+    "gradle_commands": {
+      "release": "./gradlew assembleRelease --no-daemon --console=plain",
+      "debug": "./gradlew assembleDebug --no-daemon --console=plain"
+    }
+  },
+  "build_materials": [
+    "gradlew",
+    "gradlew.bat",
+    "gradle/wrapper/gradle-wrapper.jar",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle.properties",
+    "gradle/libs.versions.toml",
+    "app/build.gradle.kts",
+    "app/proguard-rules.pro"
+  ],
+  "toolchain": {
+    "java_home": "$JAVA_HOME (JDK 17+)",
+    "android_sdk": "$ANDROID_HOME atau $ANDROID_SDK_ROOT",
+    "platform": "platforms/android-36",
+    "build_tools": "build-tools/36.0.2",
+    "local_properties": "ditulis oleh build.sh / builder.js",
+    "config_env": "config.env (JAVA_HOME, Android SDK, versi toolchain)",
+    "prep_script": "build.sh"
+  },
+  "github_raw": {
+    "repo": "NoahXopown/worker-builder",
+    "branch": "main",
+    "base_url": "https://raw.githubusercontent.com/NoahXopown/worker-builder/main",
+    "whitelist_only": true
+  }
+}

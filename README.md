@@ -1,116 +1,127 @@
-# Worker Gradle - APK Builder System
+# Worker Gradle — Bahan Build APK 2
 
-Sistem build Gradle custom untuk membangun APK dari project `apk 2`.
-Didesain untuk di-zip, di-upload ke GitHub (raw), dan dijalankan di panel **Pterodactyl**.
+Folder ini **hanya berisi bahan build Gradle + persiapan toolchain** untuk
+pembangunan APK 2. **Tidak ada source code APK** di sini: tidak ada file `.kt`,
+`AndroidManifest.xml`, resource `res/`, atau isi APK 2 lainnya.
 
-## Fitur Customizable
+Sumber tunggal APK 2 ada di:
 
-- **Nama APK** (`app_name`)
-- **Package Name** (`applicationId` / `namespace`)
-- **Version** (`versionCode` dan `versionName`)
-- **Icon APK** (`ic_launcher` di mipmap)
+```
+A ( LineX V3 )/server 2/apk 2/app/src/main
+```
 
-## Struktur Folder
+`server 2/builder.js` mengambil 10 bahan build dari folder ini (raw GitHub
+`NoahXopown/worker-builder@main`), lalu meng-overlay `apk 2/app/src/main`,
+menerapkan patch, dan menjalankan `./gradlew` di workspace server.
+
+## Isi Folder
 
 ```
 worker gradle/
-├── gradlew                  # Gradle wrapper (Linux/Mac)
-├── gradlew.bat              # Gradle wrapper (Windows)
+├── gradlew                              # Gradle wrapper Linux/Mac
+├── gradlew.bat                          # Gradle wrapper Windows
 ├── gradle/
-│   └── wrapper/
-│       ├── gradle-wrapper.properties
-│       └── gradle-wrapper.jar
-├── build.gradle.kts         # Root build config
-├── settings.gradle.kts      # Project settings
-├── gradle.properties        # Gradle JVM & Android settings
-├── gradle/
-│   └── libs.versions.toml   # Dependency versions & plugins
+│   ├── wrapper/
+│   │   ├── gradle-wrapper.properties    # Gradle 8.11.1
+│   │   └── gradle-wrapper.jar
+│   └── libs.versions.toml               # AGP 8.5.2, Kotlin 2.0.21
+├── build.gradle.kts                     # Root build config
+├── settings.gradle.kts                  # Project settings
+├── gradle.properties                    # Gradle JVM & Android settings
 ├── app/
-│   ├── build.gradle.kts     # App module build config
-│   ├── proguard-rules.pro   # R8/Proguard rules
-│   └── src/
-│       └── main/
-│           ├── AndroidManifest.xml      # Manifest dengan placeholder
-│           ├── res/
-│           │   ├── values/
-│           │   │   ├── strings.xml      # App name placeholder
-│           │   │   ├── colors.xml
-│           │   │   └── themes.xml
-│           │   ├── mipmap-anydpi-v26/   # Ikon launcher (vector)
-│           │   ├── mipmap-hdpi/         # Ikon placeholder
-│           │   ├── mipmap-mdpi/
-│           │   ├── mipmap-xhdpi/
-│           │   ├── mipmap-xxhdpi/
-│           │   └── mipmap-xxxhdpi/
-│           └── java/
-│               └── com/app/bypass/pro/
-│                   └── MainActivity.kt  # Placeholder activity
-├── build.sh                 # Script build otomatis dengan substitusi placeholder
-├── config.env.example       # Contoh konfigurasi environment
+│   ├── build.gradle.kts                 # Template app module (di-generate ulang oleh builder.js)
+│   └── proguard-rules.pro               # Aturan R8/Proguard dasar
+├── build.sh                             # Cek toolchain + siapkan local.properties
+├── config.env                           # JAVA_HOME / Android SDK / versi (aktif)
+├── config.env.example                   # Contoh nilai config.env
+├── worker.manifest.json                 # Manifest bahan build
 └── README.md
 ```
 
-## Cara Pakai di Pterodactyl
+Tidak ada `app/src/` di folder ini. Folder tersebut dibuat di workspace server
+oleh `builder.js` dari `server 2/apk 2`.
 
-### 1. Siapkan Server Pterodactyl
-Buat server dengan container yang mendukung:
-- **Java JDK 17** (atau lebih baru)
-- **Android SDK** (command line tools, build-tools, platform-36)
-- **ANDROID_HOME** atau **sdkmanager** terpasang
+## Toolchain
 
-### 2. Upload & Ekstrak
-- Zip folder `worker gradle` ini
-- Upload ke GitHub repository (public)
-- Ambil link raw dari `build.sh` dan `config.env.example`
+| Komponen | Versi / Lokasi |
+|----------|----------------|
+| Java | JDK 17+ via `JAVA_HOME` atau `java` di PATH |
+| Android SDK | `ANDROID_HOME` atau `ANDROID_SDK_ROOT` |
+| Platform | `platforms/android-36` |
+| Build-tools | `build-tools/36.0.2` (atau versi lain yang terpasang) |
+| Gradle wrapper | 8.11.1 |
+| AGP | 8.5.2 |
+| Kotlin | 2.0.21 |
+| compileSdk / targetSdk / minSdk | 36 / 36 / 23 |
 
-### 3. Konfigurasi di Pterodactyl
-Di panel Pterodactyl, masuk ke **Variables** / **Environment**, isi:
+## Konfigurasi
 
-| Variable | Contoh Nilai | Keterangan |
-|----------|-------------|------------|
-| `APP_NAME` | `MyApp` | Nama aplikasi yang tampil di launcher |
-| `PACKAGE_NAME` | `com.mycompany.myapp` | Package ID aplikasi |
-| `VERSION_CODE` | `1` | Version code (angka) |
-| `VERSION_NAME` | `1.0.0` | Version name (string) |
-| `ICON_URL` | `https://raw.githubusercontent.com/user/repo/main/icon.png` | URL ikon (opsional) |
-| `BUILD_TYPE` | `release` | `release` atau `debug` |
-
-### 4. Jalankan Build
-Di console/terminal Pterodactyl:
+Salin `config.env.example` menjadi `config.env` (atau sesuaikan `config.env`):
 
 ```bash
-# Masuk ke direktori worker gradle
-cd /home/container/worker\ gradle
-
-# Berikan izin eksekusi
-chmod +x gradlew build.sh
-
-# Jalankan build
-./build.sh
-```
-
-APK hasil build akan ada di:
-```
-app/build/outputs/apk/release/app-release.apk
-```
-atau
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Contoh config.env
-
-```bash
-APP_NAME="My Custom App"
-PACKAGE_NAME="com.example.myapp"
-VERSION_CODE=1
-VERSION_NAME="1.0.0"
+JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
+ANDROID_HOME="/home/container/android-sdk"
+ANDROID_SDK_ROOT="/home/container/android-sdk"
+GRADLE_VERSION=8.11.1
+AGP_VERSION=8.5.2
+KOTLIN_VERSION=2.0.21
+COMPILE_SDK=36
+BUILD_TOOLS_VERSION=36.0.2
 BUILD_TYPE=release
 ```
 
-## Catatan Penting
+Tidak ada `APP_NAME`, `PACKAGE_NAME`, `VERSION_*`, atau `ICON_URL` di sini.
+Semua identitas APK dikirim dari aplikasi (RAT BUILDER) ke endpoint server 2:
 
-- Folder ini hanya berisi **sistem build Gradle**, bukan source code lengkap APK 2.
-- Untuk mengganti ikon, letakkan file PNG ikon di `app/src/main/res/mipmap-*/ic_launcher.png` atau gunakan `ICON_URL`.
-- Semua placeholder menggunakan format `{{NAMA_VARIABLE}}` dan akan diganti otomatis oleh `build.sh`.
-- Pastikan Android SDK terpasang di container Pterodactyl sebelum build.
+- `POST /api/build/trigger` (alias `POST /api/rat/build`)
+- `GET  /api/build/status/:jobId`
+- `GET  /api/build/download/:jobId`
+- `GET  /api/build/config`
+
+## Cara Pakai
+
+Di folder `worker gradle`:
+
+```bash
+chmod +x gradlew build.sh
+./build.sh
+```
+
+Tanpa argumen, `build.sh` akan:
+
+1. Memuat `config.env`.
+2. Memeriksa Java 17+.
+3. Memeriksa Android SDK (`android-36` + `build-tools`).
+4. Menulis `local.properties` berisi `sdk.dir`.
+5. Memberi izin eksekusi `gradlew`.
+6. Memeriksa kelengkapan 10 bahan build.
+
+Build Gradle hanya dijalankan bila source APK 2 sudah di-overlay ke
+`app/src/main` (dilakukan otomatis oleh `server 2/builder.js`):
+
+```bash
+./build.sh --build
+```
+
+Karena folder ini sengaja tanpa source, `./build.sh --build` akan menolak
+berjalan bila `app/src/main/AndroidManifest.xml` belum ada.
+
+## Catatan Raw GitHub
+
+Jika folder ini diunggah ke repo `NoahXopown/worker-builder` (branch `main`),
+`builder.js` **hanya** mengunduh 10 file bahan build berikut dan mengabaikan
+file lain (termasuk `app/src/main/**`, `README.md`, `build.sh`, `config.env`):
+
+1. `gradlew`
+2. `gradlew.bat`
+3. `gradle/wrapper/gradle-wrapper.jar`
+4. `gradle/wrapper/gradle-wrapper.properties`
+5. `build.gradle.kts`
+6. `settings.gradle.kts`
+7. `gradle.properties`
+8. `gradle/libs.versions.toml`
+9. `app/build.gradle.kts`
+10. `app/proguard-rules.pro`
+
+`build.sh` lama yang berisi `GITHUB_PAT` / push ke GitHub sudah dihapus dan
+tidak pernah dijalankan oleh server builder.
