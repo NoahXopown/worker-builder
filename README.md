@@ -45,14 +45,18 @@ oleh `builder.js` dari `server 2/apk 2`.
 
 | Komponen | Versi / Lokasi |
 |----------|----------------|
-| Java | JDK 17+ via `JAVA_HOME` atau `java` di PATH |
-| Android SDK | `ANDROID_HOME` atau `ANDROID_SDK_ROOT` |
+| Java | JDK 17+; auto-install bila belum ada |
+| Android SDK | auto-install bila belum lengkap |
 | Platform | `platforms/android-36` |
-| Build-tools | `build-tools/36.0.2` (atau versi lain yang terpasang) |
+| Build-tools | `build-tools/36.0.2` |
 | Gradle wrapper | 8.11.1 |
 | AGP | 8.5.2 |
 | Kotlin | 2.0.21 |
 | compileSdk / targetSdk / minSdk | 36 / 36 / 23 |
+
+`build.sh` auto-install JDK 17 dan Android SDK ke `~/.linex-toolchain` secara default.
+`server 2` menjalankan provisioning sama saat startup dan sebelum build. Download hanya sekali;
+install berikutnya memakai cache managed.
 
 ## Konfigurasi
 
@@ -90,11 +94,13 @@ chmod +x gradlew build.sh
 Tanpa argumen, `build.sh` akan:
 
 1. Memuat `config.env`.
-2. Memeriksa Java 17+.
-3. Memeriksa Android SDK (`android-36` + `build-tools`).
-4. Menulis `local.properties` berisi `sdk.dir`.
-5. Memberi izin eksekusi `gradlew`.
-6. Memeriksa kelengkapan 10 bahan build.
+2. Memeriksa kelengkapan 10 bahan build.
+3. Auto-install JDK 17 jika Java 17+ belum tersedia.
+4. Auto-install Android commandline-tools, `platforms;android-36`, dan `build-tools;36.0.2` jika SDK belum lengkap.
+5. Menulis `local.properties` berisi `sdk.dir`.
+6. Memberi izin eksekusi `gradlew`.
+
+Nonaktifkan provisioning dengan `AUTO_INSTALL_TOOLCHAIN=0 ./build.sh`.
 
 Build Gradle hanya dijalankan bila source APK 2 sudah di-overlay ke
 `app/src/main` (dilakukan otomatis oleh `server 2/builder.js`):
