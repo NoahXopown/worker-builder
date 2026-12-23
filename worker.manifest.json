@@ -43,8 +43,9 @@
     "build_tools": "build-tools/36.0.2",
     "local_properties": "ditulis oleh build.sh / builder.js",
     "config_env": "config.env (JAVA_HOME, Android SDK, versi toolchain)",
-    "auto_install": "JDK 17 + Android commandline-tools + platform android-36 + build-tools 36.0.2",
-    "auto_install_cache": "~/.linex-toolchain (override TOOLCHAIN_DIR)",
+    "build_runner": "GitHub Actions Ubuntu runner",
+    "workflow": ".github/workflows/build-apk.yml",
+    "toolchain_location": "GitHub Actions runner only",
     "prep_script": "build.sh"
   },
   "github_raw": {

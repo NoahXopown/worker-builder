@@ -54,9 +54,9 @@ oleh `builder.js` dari `server 2/apk 2`.
 | Kotlin | 2.0.21 |
 | compileSdk / targetSdk / minSdk | 36 / 36 / 23 |
 
-`build.sh` auto-install JDK 17 dan Android SDK ke `~/.linex-toolchain` secara default.
-`server 2` menjalankan provisioning sama saat startup dan sebelum build. Download hanya sekali;
-install berikutnya memakai cache managed.
+Build nyata berjalan di GitHub Actions runner Ubuntu. JDK 17 dan Android SDK hanya dipasang di runner GitHub;
+Pterodactyl tidak menginstal atau menyimpan toolchain tersebut. `server 2` membuat branch temporary,
+memicu workflow `build-apk.yml`, mengambil artifact APK, lalu menghapus branch temporary.
 
 ## Konfigurasi
 
